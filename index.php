@@ -22,13 +22,19 @@ if (isset($_POST['simpan_aset'])) {
     $query = "INSERT INTO aset_infrastruktur (kode_aset, nama_aset, kategori, id_lokasi, kondisi, tgl_pasang) 
               VALUES ('$kode_aset', '$nama_aset', '$kategori', '$id_lokasi', '$kondisi', '$tgl_pasang')";
     
-    if (mysqli_query($conn, $query)) {
-        $pesan = "Data aset berhasil ditambahkan!";
-        $tipe_pesan = "success";
+   try {
+    mysqli_query($conn, $query);
+    $pesan = "Data aset berhasil ditambahkan!";
+    $tipe_pesan = "success";
+} catch (mysqli_sql_exception $e) {
+    if ($e->getCode() == 1062) {
+        $pesan = "Gagal: Kode aset <strong>$kode_aset</strong> sudah terdaftar!";
+        $tipe_pesan = "danger";
     } else {
-        $pesan = "Gagal menambah data: " . mysqli_error($conn);
+        $pesan = "Gagal menambah data: " . $e->getMessage();
         $tipe_pesan = "danger";
     }
+}
 }
 
 // 2. UPDATE: Proses Ubah Data Aset
